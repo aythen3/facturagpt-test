@@ -36,14 +36,25 @@ const Layout = () => {
     const navigate = useNavigate();
 
     const { user, loading } = useAuth();
-    const { theme, themeColor } = useSelector(state => state.theme);
+    if (!user) {
+  return <div>No logueado</div>;
+}
+
+
+
+    const { theme, themeColor } = useSelector((state) => state.theme ?? { theme: "light", themeColor: "#10a37f" });
     const [init, setInit] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const location = useLocation();
     const backgroundLocation = location.state?.backgroundLocation;
-    const {userFiles} =    useSelector((state) => state.scaleway);
-    const { workspaceSelected } = useSelector((state) => state.workspace);
+    const { userFiles = [] } = useSelector((state) => state.scaleway ?? {});
+    const { workspaceSelected = null } = useSelector((state) => state.workspace ?? {});
     const dispatch = useDispatch();
+    
+
+
+
+
 
     function generateColorsFromBase(baseHex) {
       const base = tinycolor(baseHex);
