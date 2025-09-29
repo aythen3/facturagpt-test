@@ -4,8 +4,14 @@ import { useSelector } from 'react-redux';
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-  const user = useSelector(state => state.user?.user);
-  const loading = useSelector(state => state.user?.loading);
+const reduxUser = useSelector((state) => state.user?.user ?? null);
+const loading = useSelector((state) => state.user?.loading ?? false);
+
+
+let persisted = null;
+try { persisted = JSON.parse(localStorage.getItem("user")); } catch {}
+
+const user = reduxUser || persisted;
 
   return (
     <AuthContext.Provider value={{ user, loading }}>
@@ -13,6 +19,7 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
 
 export const useAuth = () => {
   const context = useContext(AuthContext);

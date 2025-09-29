@@ -83,6 +83,20 @@ const userSlices = createSlice({
       description: "Añadir una nota",
     }]
   },
+
+hydrateFromStorage: (state) => {
+  try {
+    const raw = localStorage.getItem("user");
+    if (raw) state.user = JSON.parse(raw);
+  } catch (e) {}
+},
+logout: (state) => {
+  state.user = null;
+  localStorage.removeItem("user");
+},
+
+
+
   reducers: {
     setShowModal: (state, action) => {
       if (typeof action.payload === 'object' && action.payload?.modal) {
@@ -179,16 +193,20 @@ const userSlices = createSlice({
   },
   extraReducers: (builder) => {
     builder
+
       .addCase(loginToManager.pending, (state) => {
         state.loginLoading = true;
       })
       .addCase(loginToManager.fulfilled, (state, action) => {
-        state.isWorkBackend = true
+        state.isWorkBackend = true;
         state.loginLoading = false;
         if (action.payload) {
           state.user = action.payload;
+          try { localStorage.setItem("user", JSON.stringify(action.payload)); } catch {}
         }
       })
+
+
       .addCase(loginToManager.rejected, (state, action) => {
         state.error = action.payload;
         state.loginLoading = false;
@@ -231,6 +249,12 @@ const userSlices = createSlice({
       .addCase(getTokens.fulfilled, (state, action) => {
         state.tokens = action.payload;
       })
+
+
+
+      
+
+
 
 
       .addCase(getTablesWithCounts.pending, (state, action) => {
@@ -395,6 +419,11 @@ const userSlices = createSlice({
       })
   },
 });
+
+
+
+
+
 
 export const { 
   setuser,
